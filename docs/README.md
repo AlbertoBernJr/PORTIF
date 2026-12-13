@@ -1,333 +1,228 @@
-# Portfólio — Documentação de Arquitetura
+## O que você precisa para adicionar um projeto
 
-> Este documento descreve como o portfólio está organizado, por que cada arquivo existe e como adicionar novos projetos de forma compatível. Serve para você, para outros humanos e para IAs continuarem o projeto sem quebrar a estrutura.
+**Mínimo obrigatório:**
+
+| **Item**                   | **O que é**                                           | **Onde entra** |
+| :------------------------- | :---------------------------------------------------- | :------------- |
+| **Nome**                   | Título do projeto                                     | `name`         |
+| **Descrição curta**        | 1 linha (aparece na sidebar)                          | `description`  |
+| **URL pública do projeto** | Página publicada com GitHub Pages (ou qualquer host) | `folder`       |
+
+**Opcional (cada um ativa uma aba):**
+
+| **Item**                         | **Ativa a aba**   | **Campo**       |
+| :------------------------------- | :---------------- | :-------------- |
+| Vídeo (YouTube, Vimeo ou `.mp4`)  | **Vídeo**         | `video`         |
+| Screenshots                      | **Imagens**       | `images`        |
+| Texto "Sobre o projeto"          | **Detalhes**      | `details`       |
+| Lista de funcionalidades         | **Detalhes**      | `highlights`    |
+| URL do GitHub                    | Link "Ver código" | `repo`          |
+| Permitir iframe da página        | **Prévia**        | `preview: true` |
+
+Se você só tiver o mínimo, o projeto já aparece na sidebar. As abas são ativadas conforme você preenche os campos.
 
 ---
 
-## 1. Visão geral
+## 2. Projeto em outro repositório (fora do `GCP-GAS`): problema?
 
-O portfólio é uma **SPA (Single Page Application)**: uma única página HTML que carrega o conteúdo via JavaScript. O usuário **não navega entre arquivos** — a interface troca de tela (Sobre mim ↔ projeto) e de aba (Detalhes / Prévia / Vídeo / Imagens) dinamicamente.
+**Não, nenhum problema.** O campo `folder` aceita **qualquer URL pública**. O portfólio não sabe nem se importa de onde o projeto vem.
 
-As páginas dos projetos **não ficam neste repositório**. Elas vivem em outro repositório (`AlbertoBernJr/GCP-GAS`), publicado em `https://albertobernjr.github.io/GCP-GAS/`. O portfólio apenas **referencia** as URLs desses projetos — nunca copia ou importa o HTML deles.
+Exemplos válidos:
 
----
+```javascript
+folder: 'https://albertobernjr.github.io/GCP-GAS/meu-projeto/' // subpasta do GCP-GAS
 
-## 2. Estrutura de arquivos
+folder: 'https://albertobernjr.github.io/meu-app-react/' // outro repo com Pages
 
-```text
-github_pages/
-├── index.html          ← estrutura HTML (sem CSS/JS inline)
-├── README.md           ← este arquivo
-├── css/
-│   └── style.css       ← todo o estilo visual
-└── js/
-    ├── projects.js     ← ⭐ DADOS: adicione/edite projetos aqui
-    └── app.js          ← LÓGICA: renderização (raramente mexer)
+folder: 'https://meu-projeto.netlify.app/' // Netlify
+
+folder: 'https://meu-projeto.vercel.app/' // Vercel
+
+folder: 'https://meudominio.com.br/projeto/' // domínio próprio
 ```
 
-**Regra de ouro:** cada arquivo tem uma responsabilidade única. Se a edição que você quer fazer não se encaixa no "papel" do arquivo, provavelmente você está no arquivo errado.
+### ⚠️ 3 cuidados ao usar outro host
+
+1. `X-Frame-Options` — alguns serviços bloqueiam iframe. GitHub Pages, Netlify e Vercel **não** bloqueiam. Se a Prévia ficar em branco, remova `preview: true` do projeto (as outras abas continuam funcionando).
+
+2. **Vídeos e imagens** — se a mídia estiver na mesma pasta do projeto, use caminho relativo (funciona). Se estiver em outro lugar, use **URL completa** no array:
+
+   ```javascript
+   images: [
+     'https://i.imgur.com/abc123.png',
+     'https://meusite.com/foto.png'
+   ]
+   ```
+
+3. **Apps com login** (Google Apps Script Web App, por exemplo) — não podem ser embutidos em iframe. Use `preview: false` e não coloque o app no iframe. O usuário acessa pelo link do GitHub ou um `liveUrl` que você adicionar.
+
+**Resumo:** o `folder` é a única "amarração". Onde o projeto mora é irrelevante para o portfólio.
 
 ---
 
-## 3. Para que serve cada arquivo
+## 3. Prompt reutilizável para novos projetos
 
-### `index.html` — Estrutura
+Copie o bloco abaixo e cole em qualquer IA (ou passe para um humano) junto com as informações do projeto novo. Ele foi escrito para que o resultado se encaixe **automaticamente** na estrutura do portfólio.
 
-- **Contém:** a sidebar (brand, botão "Sobre mim", lista de projetos, links sociais), o painel de projeto (barra de título, abas, painéis vazios), e o painel "Sobre mim" completo (bio, links).
-- **Editar quando:** quiser mudar textos fixos do "Sobre mim", nome, avatar, links sociais (GitHub, LinkedIn, email), ou a estrutura geral da página.
-- **NÃO contém:** dados de projetos, CSS, lógica JavaScript.
-- **Importante:** contém 4 painéis vazios com `id` (`detailsPanel`, `previewPanel`, `videoPanel`, `imagesPanel`). O JS preenche esses painéis em tempo real. Se você renomear ou remover algum, o `app.js` precisa ser ajustado.
+Você vai criar a página de um projeto para um portfólio pessoal que segue uma estrutura fixa. O projeto será publicado no GitHub Pages e depois referenciado no portfólio (SPA em `js/projects.js`).
 
-### `css/style.css` — Estilo
+## O QUE PRODUZIR
 
-- **Contém:** variáveis CSS (`:root`), tipografia, layout, animações, responsividade, estilo das abas, carrossel, iframe, painel "Sobre mim".
-- **Editar quando:** quiser mudar cores, espaçamentos, fontes, comportamento em telas pequenas.
-- **Paleta atual (verde):** as cores principais são variáveis em `:root`. Mudar uma vez propaga para o site inteiro.
+1. Um arquivo `index.html` completo e autossuficiente (CSS inline no `<style>`, sem dependências externas exceto Google Fonts se necessário).
+2. A estrutura de pastas com os arquivos de mídia (se houver).
+3. Um objeto JavaScript no formato exato descrito ao final, para ser colado em `projects.js`.
 
-| Variável | Valor | Uso |
-|---|---|---|
-| `--bg` | `#0a1510` | Fundo geral |
-| `--bg-soft` | `#0f1d16` | Fundo de painéis |
-| `--accent` | `#22c55e` | Destaque (verde) |
-| `--accent-2` | `#4ade80` | Gradientes |
-| `--accent-rgb` | `34, 197, 94` | Mesma cor em `R, G, B` (para `rgba()`) |
-| `--text` | `#e2e8f0` | Texto principal |
-| `--text-muted` | `#94a3b8` | Texto secundário |
+## IDENTIDADE VISUAL (obrigatória — não invente outra)
 
-**⚠️ Atenção:** ao trocar `--accent`, troque também `--accent-rgb` (mesmo valor em `R, G, B`). Senão os efeitos que usam `rgba(var(--accent-rgb), …)` ficam com a cor antiga.
+- Fundo: #0a1510 (verde escuro)
+- Painéis/cards: #0f1d16
+- Cor de destaque: #ea580c (laranja escuro) — usar em títulos h1, h2, links, botões, indicadores ativos
+- Texto principal: #e2e8f0
+- Texto secundário: #94a3b8
+- Fonte: 'Segoe UI', system-ui, -apple-system, sans-serif
+- Bordas arredondadas: 12px (cards) e 30px (pills/botões)
+- Layout: body com display:flex; justify-content:center; padding:40px 20px; container com max-width:900px, width:100%
+- PROIBIDO usar emojis em qualquer lugar. Se precisar de ícone, use SVG inline.
 
-### `js/projects.js` — Dados ⭐
+## ESTRUTURA OBRIGATÓRIA DO index.html (nesta ordem)
 
-- **Contém:** o catálogo `ICONS` (SVGs reutilizáveis) e o array `projects` (dados de todos os projetos).
-- **Editar quando:** quiser **adicionar, remover ou editar um projeto**. É o **único arquivo** que você mexe para gerenciar conteúdo.
-- **NÃO contém:** lógica de renderização. As funções que leem este array estão em `app.js`.
+1. `<h1>` — título do projeto
+2. `<p class="subtitle">` — descrição em uma linha
+3. [OPCIONAL] Vídeo — só se o projeto tiver demo em vídeo
+4. [OPCIONAL] Carrossel de imagens — só se tiver screenshots
+5. `<div class="description">` contendo, nesta ordem:
+   a. `<h2>Sobre o projeto</h2>` + 1 a 3 `<p>` com o texto fornecido
+   b. `<strong>Funcionalidades principais:</strong>` + lista (use `<br>` e ✅ OU `<ul><li>`, à sua escolha, mas seja consistente)
+   c. `<div class="tech-tags">` com `<span class="tag">NomeDaTech</span>` para cada tecnologia
+   d. `<div class="buttons">` com link "Ver código" para o GitHub (classe btn-code, fundo #ea580c)
+6. `<footer>` com: "Projeto desenvolvido por <strong>Alberto Bernardo</strong> • <a href="https://github.com/AlbertoBernJr">GitHub</a> • <a href="https://linkedin.com/in/AlbertoBernJr">LinkedIn</a>"
 
-### `js/app.js` — Lógica
+## ESTRUTURA DE PASTAS
 
-- **Contém:** funções que leem `projects.js` e constroem a interface (sidebar, abas, carrossel, iframe, player de vídeo), além do roteamento por hash (`#about`, `#id-do-projeto`).
-- **Editar quando:** raramente. Só mexa se quiser mudar **o comportamento** da interface (ex: nova aba, lógica diferente do carrossel, novo tipo de mídia).
-- **NÃO contém:** dados nem estilos.
-
----
-
-## 4. Estrutura visual do painel
-
-O portfólio tem **duas telas** (Sobre mim / Projeto) e, dentro da tela de projeto, **quatro abas possíveis**.
-
-### Tela "Sobre mim" (padrão ao abrir o site)
-
-- Botão na sidebar → ativa o painel `#aboutPanel`.
-- Hero com avatar grande, nome e função.
-- Bio em 3 parágrafos.
-- 3 cards clicáveis: GitHub, LinkedIn, Email.
-
-### Tela "Projeto" (ativa ao clicar num card)
-
-Estrutura de cima para baixo:
-
-1. **Barra de título** — nome do projeto + descrição curta (vem de `projects.js`).
-2. **Barra de abas** — construída dinamicamente. Ordem fixa:
-   - **Detalhes** (sempre presente)
-   - **Prévia** (só se `preview: true` e `folder` preenchido)
-   - **Vídeo** (só se `video` preenchido)
-   - **Imagens** (só se `images` tiver ≥ 1 item)
-3. **Painel da aba ativa** — só um visível por vez.
-4. **Aba padrão ao abrir um projeto:** **Detalhes**.
-
-### Conteúdo de cada aba
-
-| Aba | O que mostra | Campo de `projects.js` |
-|---|---|---|
-| **Detalhes** | "Sobre o projeto" (parágrafos), lista de funcionalidades, link do GitHub. | `details`, `highlights`, `repo` |
-| **Prévia** | `<iframe>` carregando a página real do projeto, com um link discreto "Abrir em nova aba" no canto. | `preview: true` + `folder` |
-| **Vídeo** | Player YouTube/Vimeo embutido **ou** `<video>` para `.mp4`. | `video` |
-| **Imagens** | Carrossel com slides, botões ◀ ▶, dots e contador. Navegável por teclado (← →). | `images` |
-
-### Cards da sidebar
-
-Cada projeto vira um `<button>` na sidebar contendo:
-
-1. **Ícone SVG** (`iconSvg`)
-2. **Nome** (`name`)
-3. **Descrição curta** (`description`)
-4. **Tags de tecnologia** (`tech`) — opcional
-
----
-
-## 5. Como adicionar um novo projeto
-
-### Passo 1 — Publicar o projeto no GitHub Pages
-
-O projeto **não vai para o repositório do portfólio**. Ele vive em outro repositório (hoje, `AlbertoBernJr/GCP-GAS`) com GitHub Pages ativado.
-
-1. No repositório `GCP-GAS`, crie uma pasta com o nome do projeto (sem espaços, idealmente):
+Nomeie a pasta do projeto com minúsculas e hífens (ex: identificacao-marketplace). Dentro dela:
 
 ```text
-GCP-GAS/meu-novo-projeto/index.html
+<nome-do-projeto>/
+├── index.html
+├── fotos/                    (só se houver imagens — 'f' minúsculo)
+│   ├── 01_descricao.png
+│   ├── 02_descricao.png
+│   └── ...
+└── videos/                   (só se houver vídeo local .mp4)
+    └── demo.mp4
 ```
 
-2. Se o projeto tiver imagens ou vídeos, coloque-os em subpastas:
+ATENÇÃO: GitHub Pages roda em Linux (case-sensitive). 'fotos/' ≠ 'Fotos/'. Use sempre minúsculas em nomes de pasta.
 
-```text
-GCP-GAS/meu-novo-projeto/fotos/01.png
-GCP-GAS/meu-novo-projeto/videos/demo.mp4
+## VÍDEO (se houver)
+
+Use embed do YouTube:
+
+```html
+<div class="video-wrapper">
+  <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="..." frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>
 ```
 
-3. Commit + push.
-4. Aguarde 1–2 minutos e teste:
+CSS do wrapper: position:relative; padding-bottom:56.25%; height:0; margin-bottom:30px; border-radius:12px; overflow:hidden.
 
-```text
-https://albertobernjr.github.io/GCP-GAS/meu-novo-projeto/
+Se for .mp4 local, use:
+
+```html
+<video controls src="videos/demo.mp4" style="width:100%;border-radius:12px;"></video>
 ```
 
-Se abrir, está publicado.
+## CARROSSEL (se houver imagens)
 
-### Passo 2 — Registrar o projeto no portfólio
+Implemente em JavaScript puro:
 
-Abra `js/projects.js` e adicione um objeto no final do array `projects`:
+- Container com slides lado a lado (display:flex; transition:transform 0.5s)
+- Botões ◀ ▶ (posição absoluta, fundo rgba(15,23,42,0.7), hover rgba(234,88,12,0.8))
+- Indicadores (dots) na parte inferior; o ativo com background #ea580c
+- Navegação por teclado (← →) opcional mas recomendada
+- Lista de imagens em const images = ['fotos/01_....png', 'fotos/02_....png', ...]
+
+## METADADOS (output obrigatório)
+
+Após o HTML, produza um objeto JavaScript neste formato exato:
 
 ```javascript
 {
-  id: 'meu-novo-projeto',                              // único, sem espaços
-  name: 'Nome do Projeto',
-  description: 'Descrição curta que aparece na sidebar.',
-  folder: 'https://albertobernjr.github.io/GCP-GAS/meu-novo-projeto/',
-  iconSvg: ICONS.cart,                                 // reutilize um ICON existente ou crie um
-  tech: ['Python', 'React'],
-  preview: true,
-  video: 'https://www.youtube.com/watch?v=XXXX',
-  details: 'Texto do "Sobre o projeto".',
-  highlights: ['Item 1', 'Item 2'],
-  repo: 'https://github.com/AlbertoBernJr/GCP-GAS/tree/main/meu-novo-projeto',
-  images: ['fotos/01.png', 'fotos/02.png']
+    id: '<slug-sem-espacos>',
+    name: '<Título do Projeto>',
+    description: '<1 linha para a sidebar>',
+    folder: '<URL onde será publicado — deixe "https://albertobernjr.github.io/GCP-GAS/<slug>/" como placeholder se não souber>',
+    iconSvg: ICONS.<nome>,
+    tech: ['Tech1', 'Tech2'],
+    preview: true,
+    video: '<URL do YouTube ou caminho .mp4>',
+    details: '<texto do Sobre o projeto, ou array de strings para múltiplos parágrafos>',
+    highlights: ['Feature 1', 'Feature 2'],
+    repo: '<URL do GitHub>',
+    images: ['fotos/01_....png', 'fotos/02_....png']
 }
 ```
 
-### Passo 3 — Commit + push
+REGRAS do objeto:
 
-A interface atualiza automaticamente. Abra o portfólio com Ctrl+Shift+R (hard refresh para limpar cache).
+- id: minúsculas, hífens, sem espaços, único.
+- iconSvg: escolha entre ICONS.cart (e-commerce), ICONS.clipboard (formulários/registros), ICONS.grid (dashboards/catálogos), ICONS.bell (alertas/monitoramento), ICONS.folder (genérico).
+- preview: true se o projeto pode ser embutido em iframe; false se exige login (ex: Google Apps Script).
+- video: '' (string vazia) se não houver. Use URL de embed ou watch — o portfólio converte automaticamente.
+- details: string (1 parágrafo) OU array de strings (vários parágrafos).
+- highlights: [] se não houver.
+- repo: '' se não houver.
+- images: [] se não houver. Caminhos relativos à pasta do projeto.
 
----
+## INFORMAÇÕES QUE VOU TE FORNECER
 
-## 6. Referência dos campos de `projects.js`
+- Nome do projeto:
+- Descrição de uma linha:
+- Texto "Sobre o projeto" (1-3 parágrafos):
+- Funcionalidades principais (lista):
+- Stack de tecnologia:
+- Vídeo (URL ou "não tem"):
+- Screenshots (nomes dos arquivos ou "não tem"):
+- URL do GitHub:
+- Pode ser embutido em iframe? (sim/não):
 
-| Campo | Obrigatório | Tipo | O que faz |
-|---|---|---|---|
-| `id` | ✅ | `string` | Identificador único. Vira #id na URL. Não pode repetir. Sem espaços. |
-| `name` | ✅ | `string` | Título do projeto. Aparece na sidebar e na barra de título. |
-| `description` | ✅ | `string` | Linha curta (sidebar + barra de título). |
-| `folder` | ✅ | `URL` | URL pública do projeto no Pages, com barra final. Base para resolver images e video. |
-| `iconSvg` | ❌ | `string` | Use `ICONS.<nome>`. Sem ícone, o card fica só com o nome. |
-| `tech` | ❌ | `string[]` | Tags de tecnologia. Sem tags, o rodapé do card fica vazio. |
-| `preview` | ❌ | `boolean` | `true` ativa a aba Prévia (iframe do folder). Use `false`/omita em apps que não podem ser embutidos. |
-| `video` | ❌ | `string` | URL do YouTube/Vimeo (detecta automaticamente) ou caminho `.mp4` relativo a `folder`. Vazio = sem aba Vídeo. |
-| `details` | ❌ | `string \| string[]` | Texto do "Sobre o projeto". Array = vários parágrafos. Vazio = aba Detalhes mostra placeholder. |
-| `highlights` | ❌ | `string[]` | Lista de funcionalidades (bullets). |
-| `repo` | ❌ | `URL` | Link para o código no GitHub (botão "Ver código"). |
-| `images` | ❌ | `string[]` | Caminhos relativos a `folder`. Vazio = sem aba Imagens. |
-
-### Regras de exibição
-
-- **Detalhes:** sempre visível.
-- **Prévia:** só com `preview: true` E `folder` preenchido.
-- **Vídeo:** só com `video` não vazio.
-- **Imagens:** só com `images.length > 0`.
-
-### Convenções de caminho
-
-- `folder` → URL absoluta com barra final. Ex: `https://albertobernjr.github.io/GCP-GAS/projeto/`
-- `images` e `video` (quando `.mp4`) → caminhos relativos ao `folder`. Ex: `fotos/01.png`, `videos/demo.mp4`.
-- `video` (quando YouTube/Vimeo) → URL absoluta.
-
-O código usa `new URL(path, folder)` para combinar os dois — funciona com espaços e acentos nos nomes das pastas.
+Com base nisso, produza os 3 entregáveis (index.html, estrutura de pastas, objeto projects.js).
 
 ---
 
-## 7. Ícones disponíveis
+## 4. Como usar o prompt
 
-Todos os ícones são SVGs em `ICONS` no topo de `projects.js`. Renderizam em qualquer SO (não dependem de fontes de emoji, que quebram no Linux).
+**Ciclo completo para um projeto novo:**
 
-| Nome | Aparência | Bom para |
-|---|---|---|
-| `ICONS.cart` | Carrinho de compras | E-commerce, marketplace |
-| `ICONS.clipboard` | Prancheta com check | Formulários, checklists, registros |
-| `ICONS.grid` | Grade 2×2 | Dashboards, organização, catálogos |
-| `ICONS.bell` | Sino de notificação | Alertas, monitoramento |
-| `ICONS.folder` | Pasta | Genérico / usado no botão "Ver código" |
+1. **Crie a pasta** no `GCP-GAS` (ou em outro repo com Pages):
 
-### Adicionar um novo ícone
-
-Abra `js/projects.js`, no objeto `ICONS`, e adicione uma entrada com um SVG (use Lucide ou Heroicons como fonte):
-
-```javascript
-const ICONS = {
-    // ...
-    rocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="..."/></svg>'
-};
+```text
+GCP-GAS/novo-projeto/
 ```
 
-Depois use `iconSvg: ICONS.rocket` no projeto.
+2. **Cole o prompt acima** na IA (ou passe ao humano) junto com as informações do projeto. Ela vai gerar:
+   - `index.html` → salve em `GCP-GAS/novo-projeto/index.html`
+   - Estrutura de pastas → crie `fotos/` se houver imagens
+   - Objeto `projects.js` → guarde para o passo 4
+
+3. **Commit + push no `GCP-GAS`.** Aguarde 1–2 min. Teste:
+
+```text
+https://albertobernjr.github.io/GCP-GAS/novo-projeto/
+```
+
+4. **Abra `js/projects.js`** no portfólio, cole o objeto no final do array `projects`, ajuste `folder` para a URL real, commit + push.
+
+5. **`Ctrl+Shift+R`** no portfólio. O projeto aparece na sidebar.
 
 ---
 
-## 8. Temas e cores
+### Se o projeto for em outro repositório
 
-O portfólio usa verde escuro (`--accent: #22c55e`) como destaque, com fundo `#0a1510`.
+Mesma coisa, só muda o passo 1 (criar o repo) e ativar o Pages nele. Depois o `folder` aponta para a URL do repo novo:
 
-As páginas dos projetos no GCP-GAS usam laranja escuro (`#ea580c`) como destaque, mas o mesmo fundo verde-escuro. Isso é proposital: quando a aba Prévia carrega o projeto no iframe, o fundo continua coerente, mas o destaque muda para diferenciar "contexto portfólio" de "contexto projeto".
+```javascript
+folder: 'https://albertobernjr.github.io/meu-app-react/'
+```
 
-**Importante:** o CSS do iframe não herda o CSS do portfólio. Cada página de projeto tem o próprio CSS. Se quiser mudar as cores de um projeto, edite o `index.html` dele no GCP-GAS.
-
----
-
-## 9. Fluxo de trabalho recomendado
-
-| Você quer… | Edita só… |
-|---|---|
-| Adicionar/remover/editar projeto | `js/projects.js` |
-| Adicionar um ícone | `js/projects.js` (no `ICONS`) |
-| Mudar texto do "Sobre mim" | `index.html` |
-| Mudar cores, fontes, tamanhos | `css/style.css` |
-| Mudar a lógica das abas, carrossel, etc. | `js/app.js` |
-| Mudar textos/estilos de um projeto específico | `GCP-GAS/<projeto>/index.html` (outro repo) |
-
-**Regra:** se está mexendo em mais de um arquivo para uma edição, pare e reavalie — provavelmente há uma forma mais limpa.
-
----
-
-## 10. Solução de problemas
-
-### O site abriu em branco
-
-Abra o console (F12) e veja se há erro de rede (404) em `js/projects.js` ou `js/app.js`.
-
-Verifique se os caminhos no `index.html` batem com a estrutura (`css/style.css`, `js/projects.js`, `js/app.js`).
-
-### O projeto não aparece na sidebar
-
-Verifique se o objeto foi adicionado dentro do array `projects` (não fora).
-
-Confira se o `id` é único.
-
-Salve o arquivo e dê Ctrl+Shift+R no navegador.
-
-### A aba Prévia fica em branco
-
-Abra `folder` diretamente no navegador — se a URL abre, o problema é X-Frame-Options do servidor (o GitHub Pages não envia, mas outros serviços enviam). Nesse caso, remova `preview: true`.
-
-Se o `folder` der 404 no navegador, o Pages ainda não propagou (espere 1–2 min) ou a pasta não existe.
-
-### Uma imagem do carrossel não aparece
-
-O caminho é relativo a `folder`. Confira se `images: ['fotos/01.png']` corresponde a `folder + 'fotos/01.png'`.
-
-**Atenção ao case-sensitive:** no Linux (GitHub Pages), `fotos/` ≠ `Fotos/`. Se o projeto usa `Fotos/`, escreva exatamente `Fotos/`.
-
-Teste no navegador: `https://albertobernjr.github.io/GCP-GAS/<projeto>/fotos/01.png`. Se não abrir aí, não vai abrir no portfólio.
-
-### O vídeo do YouTube não carrega
-
-Use a URL de embed (`https://www.youtube.com/embed/XXXX`) ou a URL normal (`https://www.youtube.com/watch?v=XXXX`) — o código detecta e converte.
-
-Vídeos privados não podem ser embutidos. Use vídeos "não listados" ou públicos.
-
-### O nome "Alberto Bern Jr" está cortado no "Sobre mim"
-
-Isso foi corrigido com `flex-shrink: 0` e `line-height: 1.3` em `.about-hero`/`.about-name`. Se voltar, verifique se alguém removeu essas regras em `css/style.css`.
-
-### Adicionei um emoji e ele aparece como quadrado no Linux
-
-Este projeto não usa emojis — usa ícones SVG (`ICONS`). Se quiser representar algo novo, adicione um SVG ao `ICONS` em vez de usar emoji.
-
----
-
-## 11. Histórico de decisões de arquitetura
-
-| Decisão | Por quê |
-|---|---|
-| SPA em vez de multi-página | Uma fonte de verdade (`projects.js`). Adicionar projeto = 1 objeto. Sem duplicação de CSS/JS entre páginas. |
-| `projects.js` separado de `app.js` | Permite adicionar projetos sem tocar em lógica. Outra IA/humano pode ler só `projects.js` e entender o conteúdo. |
-| `css/style.css` separado | Mudanças de tema são cirúrgicas. Um único `:root` controla o site inteiro. |
-| SVG em vez de emoji | Emojis quebram em Linux sem fonte de emoji instalada. SVG é universal. |
-| Iframe em vez de cópia de HTML | Projetos são publicados independentemente. Copiar HTML duplicaria código e estilos. Iframe mantém fonte única. |
-| Aba "Detalhes" como padrão | Todos os projetos têm `details`; a aba Prévia pode não existir. Detalhes nunca fica vazia. |
-| Ordem Detalhes → Prévia → Vídeo → Imagens | Detalhes é sempre visível; o resto é opcional e segue uma ordem previsível. |
-| Cor verde no portfólio, laranja nos projetos | Complementares na roda de cores. Fundo igual em ambos para coesão visual no iframe. |
-| `preview: true` como flag | Nem todo projeto pode ser embutido (ex: apps com login). A flag permite escolher caso a caso. |
-
----
-
-## 12. Contexto para outra IA
-
-Se você é uma IA lendo este documento para adaptar o projeto, aqui está o que precisa saber:
-
-- Não invente arquivos novos sem necessidade. A estrutura é intencionalmente mínima.
-- Não mova lógica de `app.js` para `projects.js` (ou vice-versa). Dados ficam em `projects.js`, comportamento em `app.js`.
-- Não copie CSS do portfólio para dentro das páginas de projeto. Elas são independentes.
-- A aba Prévia usa iframe — não tente injetar HTML do projeto no DOM (`fetch` + `innerHTML`). Foi uma decisão consciente: iframe isola CSS, JS e autenticação.
-- Caminhos de imagem são relativos a `folder`. Sempre use `new URL(path, folder)` para combinar.
-- Ícones são SVG, não emoji. Se adicionar um novo, adicione ao `ICONS` e use `iconSvg: ICONS.<nome>`.
-- A paleta é controlada por variáveis CSS. Mudar `--accent` + `--accent-rgb` no `:root` propaga.
-- Ordem das abas é fixa: Detalhes → Prévia → Vídeo → Imagens. Cada uma tem sua regra de exibição.
-- Aba padrão ao abrir projeto: Detalhes (não Prévia). Isso evita cair em aba vazia se o projeto não tiver iframe.
-- Adicionar projeto = 1 objeto em `projects.js`. Se sua solução exige editar `app.js` para adicionar um projeto, está fora do padrão — prefira generalizar em `app.js` uma vez e deixar `projects.js` declarativo.
+O resto é idêntico.
