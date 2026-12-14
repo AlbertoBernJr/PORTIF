@@ -18,10 +18,10 @@ const ICONS = {
 // A interface é construída automaticamente a partir daqui.
 //
 // Campos obrigatórios:
-//   id       → único, sem espaços. Usado na URL (#id).
-//   name     → título do projeto.
+//   id          → único, sem espaços. Usado na URL (#id).
+//   name        → título do projeto.
 //   description → 1 linha. Aparece na sidebar e no topo.
-//   folder   → URL da pasta do projeto no Pages (com barra final).
+//   folder      → URL da pasta do projeto no Pages (com barra final).
 //
 // Campos opcionais (aba aparece só quando preenchido):
 //   iconSvg    → ICONS.<nome>.
@@ -132,31 +132,31 @@ const projects = [
             'Fotos/02.1.png',
             'Fotos/02.2.png',
             'Fotos/03.png'
+        ]
+    },
+    {
+        id: 'projeto-teste',
+        name: 'Projeto Teste',
+        description: 'Projeto de validação da integração portfólio ↔ GitHub Pages.',
+        folder: 'https://albertobernjr.github.io/GCP-GAS/projeto-teste/',
+        iconSvg: ICONS.grid,
+        tech: ['HTML', 'CSS', 'JavaScript', 'Teste'],
+        preview: true,
+        video: 'https://www.youtube.com/embed/jNQXAC9IVRw',
+        details: 'Este é um projeto de teste criado para validar a integração do portfólio com o GitHub Pages. Ele não tem funcionalidade real — serve apenas para confirmar que a estrutura de pastas, o carregamento de imagens, o player de vídeo e o carregamento no iframe da aba Prévia funcionam corretamente.',
+        highlights: [
+            'Verificar se o projeto abre na URL pública do GitHub Pages',
+            'Confirmar que o carrossel de imagens carrega',
+            'Validar o player do YouTube',
+            'Testar a aba Prévia (iframe) no portfólio',
+            'Confirmar que aparece na sidebar do portfólio'
         ],
-        {
-            id: 'projeto-teste',
-            name: 'Projeto Teste',
-            description: 'Projeto de validação da integração portfólio ↔ GitHub Pages.',
-            folder: 'https://albertobernjr.github.io/GCP-GAS/projeto-teste/',
-            iconSvg: ICONS.grid,
-            tech: ['HTML', 'CSS', 'JavaScript', 'Teste'],
-            preview: true,
-            video: 'https://www.youtube.com/embed/jNQXAC9IVRw',
-            details: 'Este é um projeto de teste criado para validar a integração do portfólio com o GitHub Pages. Ele não tem funcionalidade real — serve apenas para confirmar que a estrutura de pastas, o carregamento de imagens, o player de vídeo e o carregamento no iframe da aba Prévia funcionam corretamente.',
-            highlights: [
-                'Verificar se o projeto abre na URL pública do GitHub Pages',
-                'Confirmar que o carrossel de imagens carrega',
-                'Validar o player do YouTube',
-                'Testar a aba Prévia (iframe) no portfólio',
-                'Confirmar que aparece na sidebar do portfólio'
-            ],
-            repo: 'https://github.com/AlbertoBernJr/GCP-GAS/tree/main/projeto-teste',
-            images: [
-                'fotos/01.svg',
-                'fotos/02.svg',
-                'fotos/03.svg',
-                'fotos/04.svg'
-            ]
-        }
+        repo: 'https://github.com/AlbertoBernJr/GCP-GAS/tree/main/projeto-teste',
+        images: [
+            'fotos/01.svg',
+            'fotos/02.svg',
+            'fotos/03.svg',
+            'fotos/04.svg'
+        ]
     }
 ];
